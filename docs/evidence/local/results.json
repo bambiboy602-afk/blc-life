@@ -1,0 +1,127 @@
+{
+  "base": "http://localhost:4173/blc-life/",
+  "ranAt": "2026-12-29T22:16:08.110Z",
+  "results": [
+    {
+      "n": 1,
+      "name": "Application launches",
+      "pass": true,
+      "detail": "HTTP 200, home rendered, welcome card shown on empty data"
+    },
+    {
+      "n": 2,
+      "name": "Navigation works (5 tabs + 5 MORE pages)",
+      "pass": true,
+      "detail": "all 10 screens reached; browser Back works"
+    },
+    {
+      "n": 3,
+      "name": "Records can be created (capture with photo attachment)",
+      "pass": true,
+      "detail": "CAP-0001 created with photo shown from IndexedDB"
+    },
+    {
+      "n": 4,
+      "name": "Records survive a page refresh",
+      "pass": true,
+      "detail": "capture text + photo attachment present after reload"
+    },
+    {
+      "n": 5,
+      "name": "Records can be edited",
+      "pass": true,
+      "detail": "description + verification changed and persisted after reload"
+    },
+    {
+      "n": 6,
+      "name": "Records can be deleted with confirmation",
+      "pass": true,
+      "detail": "Cancel keeps record; Confirm removes it; stays deleted after reload"
+    },
+    {
+      "n": 7,
+      "name": "Timeline entries display in chronological order",
+      "pass": true,
+      "detail": "entered out of order, shown oldest→newest 2025-01-15 < 2026-03-01 < 2026-12-01; toggle reverses; re-sorts after an edit (2026-03-01 < 2026-06-10 < 2026-12-01)"
+    },
+    {
+      "n": 8,
+      "name": "Missions can be created and updated",
+      "pass": true,
+      "detail": "M-0001 created (High, Hark), status → In progress via list (persisted), then edited → Waiting + new next action; History (2)"
+    },
+    {
+      "n": 9,
+      "name": "Contributions can be recorded (Prepared ≠ Executed)",
+      "pass": true,
+      "detail": "C-0001 (Prepared) and C-0002 (Executed) recorded; counted separately (1 / 1)"
+    },
+    {
+      "n": 10,
+      "name": "Knowledge records can be searched",
+      "pass": true,
+      "detail": "body-text search \"zebra\" → 1, tag search \"food\" → 1, no-match → 0"
+    },
+    {
+      "n": "2b",
+      "name": "TALK: participant selection, log, handoff block, status (extra)",
+      "pass": true,
+      "detail": "message logged; H-0001 block copied to clipboard with all 7 required parts; status Draft→Copied→Result returned; result recorded to ledger as \"Reported successful\""
+    },
+    {
+      "n": "2c",
+      "name": "TOM: engine chain shows Baseline; intake + version history (extra)",
+      "pass": true,
+      "detail": "chain complete with B = Baseline; TOM-BLC-001 created; edit made v2 and kept v1 in version history"
+    },
+    {
+      "n": 11,
+      "name": "Data can be exported and imported",
+      "pass": true,
+      "detail": "exported {\"captures\":1,\"timeline\":3,\"missions\":1,\"ledger\":3,\"knowledge\":2,\"files\":1}; delete-all (typed DELETE) emptied app; import restored all records incl. photo; invalid file rejected and data kept"
+    },
+    {
+      "n": "2d",
+      "name": "DEMO data labeled and removable with one button (extra)",
+      "pass": true,
+      "detail": "3 open DEMO missions showed DEMO badges; one button removed all DEMO records; real TEST records kept"
+    },
+    {
+      "n": 12,
+      "name": "Layout works on a mobile screen (360×740 and 412×915)",
+      "pass": true,
+      "detail": "no horizontal overflow and bottom nav pinned on all 10 screens at both sizes; buttons ≥36px tall"
+    },
+    {
+      "n": "extra",
+      "name": "Reminders, document upload search, section exports, audio/doc attachments (extra)",
+      "pass": true,
+      "detail": "appointment added → shown under Upcoming; .txt upload filled content and was found by search; Knowledge .md, Tom .md (TOM-BLC fields) and Talk .txt exports downloaded with expected content; audio capture plays in an audio player"
+    },
+    {
+      "n": "offline",
+      "name": "Opens offline after first load (extra)",
+      "pass": true,
+      "detail": "with network off, reload served app shell from service worker and records were readable"
+    },
+    {
+      "n": "pin",
+      "name": "Optional privacy PIN lock and light theme (extra)",
+      "pass": true,
+      "detail": "PIN required after reload; wrong PIN refused; correct PIN unlocks; PIN removed; light/dark switch works"
+    },
+    {
+      "n": "pwa",
+      "name": "PWA manifest + service worker (extra)",
+      "pass": true,
+      "detail": "manifest \"BLC LIFE\" standalone with 3 icons; service worker registered at http://localhost:4173/blc-life/"
+    },
+    {
+      "n": 13,
+      "name": "No major console errors",
+      "pass": true,
+      "detail": "0 console errors / uncaught exceptions during the whole run"
+    }
+  ],
+  "consoleErrors": []
+}
