@@ -26,9 +26,16 @@ async function step(n, name, fn) {
 }
 function assert(c, msg) { if (!c) throw new Error(msg); }
 
-const browser = await chromium.launch({ headless: true });
+// Optional: route through an HTTP(S) proxy from the environment (USE_ENV_PROXY=1), e.g. in sandboxes.
+let proxy;
+const envProxy = process.env.USE_ENV_PROXY && (process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy);
+if (envProxy) {
+  const u = new URL(envProxy);
+  proxy = { server: `${u.protocol}//${u.host}`, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) };
+}
+const browser = await chromium.launch({ headless: true, ...(proxy ? { proxy } : {}) });
 // Android phone-sized viewport (Pixel 7-ish CSS size) for the whole run.
-const context = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, colorScheme: 'dark' });
+const context = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true, colorScheme: 'dark', ignoreHTTPSErrors: Boolean(proxy) });
 await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(BASE).origin });
 const page = await context.newPage();
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(`[step ${currentStep}] ${m.text()} ${m.location()?.url || ''}`); });
