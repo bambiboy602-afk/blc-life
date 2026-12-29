@@ -1,0 +1,8 @@
+{
+  "name": "blc-life-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests for BLC LIFE (spec section 8). Not part of the app build.",
+  "scripts": { "e2e": "node e2e.mjs" },
+  "devDependencies": { "playwright": "1.57.0" }
+}
