@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useGoogle, validToken, hasScope } from '../lib/google';
+import { upcomingEvents, type CalEvent } from '../lib/calendar';
 import { demoCount, useStore } from '../lib/store';
 import { CLOSED_MISSION, REMINDER_KINDS, type Reminder } from '../lib/types';
 import { Badge, DemoBadge, Empty, fmtDate, fmtDateTime, nowLocal, todayLocal, type FieldSpec } from '../lib/ui';
@@ -32,6 +34,15 @@ export default function Home({ go }: { go: (r: string) => void }) {
     ...open.filter((m) => m.deadline === today || m.status === 'In progress').map((m) => ({ id: m.id, text: m.nextAction || m.name, demo: m.demo, route: `missions/${m.id}`, who: m.assignee })),
     ...data.reminders.filter((r) => !r.done && r.when.slice(0, 10) === today).map((r) => ({ id: r.id, text: `${r.kind}: ${r.title} (${fmtDateTime(r.when)})`, demo: r.demo, route: '', who: '' })),
   ];
+  const g = useGoogle();
+  const calToken = validToken() && hasScope('https://www.googleapis.com/auth/calendar.readonly') ? g.token : '';
+  const [cal, setCal] = useState<{ events: CalEvent[]; error: string; loaded: boolean }>({ events: [], error: '', loaded: false });
+  useEffect(() => {
+    if (!calToken) { setCal({ events: [], error: '', loaded: false }); return; }
+    let live = true;
+    upcomingEvents(calToken).then((events) => live && setCal({ events, error: '', loaded: true })).catch((e) => live && setCal({ events: [], error: (e as Error).message, loaded: true }));
+    return () => { live = false; };
+  }, [calToken]);
   const priorities = open.filter((m) => m.priority === 'Critical' || m.priority === 'High');
 
   return (
@@ -105,6 +116,14 @@ export default function Home({ go }: { go: (r: string) => void }) {
         {upcoming.length === 0 ? <p className="meta">None in the next 14 days.</p> : (
           <ul className="plain">{upcoming.map((r) => <li key={r.id}><button className="link" onClick={() => setEditing(r)}>{fmtDateTime(r.when)} — {r.title}</button> <Badge tone="muted">{r.kind}</Badge> <DemoBadge show={r.demo} /></li>)}</ul>
         )}
+        <div data-testid="gcal">
+          <h3>Google Calendar <small className="tiny">(read-only)</small></h3>
+          {!calToken ? <p className="tiny">Not connected. <button className="link" onClick={() => go('more/connections')}>Connect Google</button> to see your calendar here.</p>
+            : !cal.loaded ? <p className="meta">Loading calendar…</p>
+            : cal.error ? <p className="error">{cal.error}</p>
+            : cal.events.length === 0 ? <p className="meta">No calendar events in the next 14 days.</p>
+            : <ul className="plain">{cal.events.map((e) => <li key={e.id}>{e.allDay ? fmtDate(e.start) + ' (all day)' : fmtDateTime(e.start)} — {e.htmlLink ? <a href={e.htmlLink} target="_blank" rel="noreferrer">{e.summary}</a> : e.summary}{e.location ? <span className="meta"> · {e.location}</span> : null}</li>)}</ul>}
+        </div>
         <h3>Important reminders</h3>
         {reminders.length === 0 ? <p className="meta">No open reminders.</p> : (
           <ul className="plain">{reminders.map((r) => (

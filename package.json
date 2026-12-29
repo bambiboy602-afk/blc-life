@@ -1,9 +1,9 @@
 {
   "name": "blc-life",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "BLC LIFE — local-first personal operating app for B.A.M.B.I.'S LIFE COLLECTIVE (Phase 1 MVP)",
+  "description": "BLC LIFE — local-first personal operating app for B.A.M.B.I.'S LIFE COLLECTIVE (Phase 2: collective integration)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

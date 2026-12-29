@@ -9,6 +9,7 @@ import Ledger from './pages/Ledger';
 import Knowledge from './pages/Knowledge';
 import Tom from './pages/Tom';
 import Settings, { sha256 } from './pages/Settings';
+import Connections from './pages/Connections';
 
 const ICONS: Record<string, string> = {
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
@@ -38,6 +39,7 @@ const MORE = [
   { key: 'ledger', label: 'Contribution Ledger', desc: 'Who did what — proposed, prepared, executed, verified' },
   { key: 'knowledge', label: 'Knowledge Bank', desc: 'Searchable shared knowledge, 10 categories' },
   { key: 'tom', label: 'Tom Development', desc: 'TOM ENGINE v2 and TOM-BLC knowledge intake' },
+  { key: 'connections', label: 'Connections & sync', desc: 'Google sign-in, Command Center Drive sync, Calendar, Gemini key, handoffs' },
   { key: 'settings', label: 'Settings', desc: 'Export, import, DEMO data, privacy lock, delete all' },
 ];
 
@@ -105,6 +107,7 @@ export default function App() {
         case 'knowledge': page = <Knowledge />; break;
         case 'tom': page = <Tom />; break;
         case 'settings': page = <Settings />; break;
+        case 'connections': page = <Connections />; break;
         default:
           page = (
             <section>

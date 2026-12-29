@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { knowledgeMarkdown } from '../lib/exports';
 import { useStore } from '../lib/store';
 import { KNOWLEDGE_CATEGORIES, SOURCE_TYPES, type AttachmentRef, type KnowledgeItem } from '../lib/types';
 import { AttachmentList, AttachmentPicker, Badge, DemoBadge, Empty, SearchBox, download, matches, todayLocal, type FieldSpec } from '../lib/ui';
@@ -14,11 +15,6 @@ const FIELDS: FieldSpec[] = [
   { key: 'sourceType', label: 'Source type', type: 'select', options: SOURCE_TYPES },
 ];
 
-function toMarkdown(items: KnowledgeItem[]): string {
-  return items
-    .map((k) => `## ${k.id} — ${k.title}${k.demo ? ' (DEMO)' : ''}\n\n- Category: ${k.category}\n- Source: ${k.source || '—'} (${k.sourceType})\n- Tags: ${k.tags || '—'}\n\n${k.body}\n`)
-    .join('\n---\n\n');
-}
 
 export default function Knowledge() {
   const { data, add, update, remove } = useStore();
@@ -44,7 +40,7 @@ export default function Knowledge() {
         </select>
       </div>
       <div className="row wrap">
-        <button className="btn sm" onClick={() => download(`blc-knowledge-${todayLocal()}.md`, toMarkdown(list), 'text/markdown')}>Export shown (.md)</button>
+        <button className="btn sm" onClick={() => download(`blc-knowledge-${todayLocal()}.md`, knowledgeMarkdown(list), 'text/markdown')}>Export shown (.md)</button>
         <button className="btn sm" onClick={() => download(`blc-knowledge-${todayLocal()}.json`, JSON.stringify(list, null, 2))}>Export shown (.json)</button>
         <span className="meta" data-testid="kb-count">{list.length} shown</span>
       </div>

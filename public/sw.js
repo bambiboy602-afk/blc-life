@@ -1,7 +1,7 @@
 /* BLC LIFE service worker — offline app shell.
  * Caches only the app's own static files (same origin). Never caches or sends user data:
  * user records live in localStorage / IndexedDB on the device, not in this cache. */
-const CACHE = 'blc-life-shell-v1';
+const CACHE = 'blc-life-shell-v2';
 
 self.addEventListener('install', (event) => {
   const scope = self.registration.scope;

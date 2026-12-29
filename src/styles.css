@@ -162,3 +162,9 @@ input[type='checkbox'] { width: 22px; height: 22px; min-height: 0; accent-color:
 .lock { max-width: 320px; margin: 18vh auto 0; text-align: center; padding: 0 16px; }
 .lock form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .file-ico { font-size: 0.7rem; font-weight: 700; border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; color: var(--muted); }
+
+/* Phase 2: Connections */
+.check-row { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; line-height: 1.35; }
+.check-row input { flex: none; margin-top: 1px; }
+.check-row small { color: var(--muted); font-size: 0.78rem; }
+.check-row.consent { font-weight: 600; margin: 12px 0; }

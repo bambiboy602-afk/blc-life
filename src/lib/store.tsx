@@ -3,6 +3,8 @@ import type { Activity, CollectionKey, Data, Settings } from './types';
 import { ID_PREFIX } from './types';
 import { blobToDataUrl, clearFiles, deleteFile, getFile, putBlob, dataUrlToBlob } from './attachments';
 import { buildDemoData } from './demo';
+import { clearIntegrations } from './integrations';
+import { signOut } from './google';
 
 export const STORAGE_KEY = 'blc-life-data-v1';
 
@@ -68,7 +70,7 @@ interface StoreApi {
   removeDemo: () => void;
   deleteAll: () => Promise<void>;
   exportJson: () => Promise<string>;
-  importJson: (text: string) => Promise<{ counts: Record<string, number> }>;
+  importJson: (text: string, opts?: { keepFiles?: boolean; source?: string }) => Promise<{ counts: Record<string, number> }>;
 }
 
 const Ctx = createContext<StoreApi | null>(null);
@@ -168,6 +170,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const deleteAll = useCallback(async () => {
     await clearFiles().catch(() => {});
     localStorage.removeItem(STORAGE_KEY);
+    clearIntegrations();
+    signOut();
     commit(() => emptyData());
   }, [commit]);
 
@@ -181,7 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return JSON.stringify({ ...data, exportedAt: nowIso(), files }, null, 2);
   }, [data]);
 
-  const importJson = useCallback(async (text: string) => {
+  const importJson = useCallback(async (text: string, opts: { keepFiles?: boolean; source?: string } = {}) => {
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
@@ -190,13 +194,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     const nd = normalize(parsed);
     const files = ((parsed as { files?: Record<string, string> }).files || {}) as Record<string, string>;
-    await clearFiles().catch(() => {});
+    // Drive exports carry no attachment files: keep the blobs already on this device.
+    if (!opts.keepFiles) await clearFiles().catch(() => {});
     for (const [id, url] of Object.entries(files)) {
       await putBlob(id, await dataUrlToBlob(url));
     }
     delete (nd as unknown as Record<string, unknown>).files;
-    delete (nd as unknown as Record<string, unknown>).exportedAt;
-    nd.activity = [activity('Data imported from backup file'), ...nd.activity];
+    for (const k of ['exportedAt', 'exportedTo', 'note']) delete (nd as unknown as Record<string, unknown>)[k];
+    nd.activity = [activity(opts.source || 'Data imported from backup file'), ...nd.activity];
     commit(() => nd);
     const counts: Record<string, number> = {};
     for (const k of ['captures', 'timeline', 'missions', 'ledger', 'knowledge', 'messages', 'handoffs', 'reminders', 'tom'] as const) counts[k] = nd[k].length;

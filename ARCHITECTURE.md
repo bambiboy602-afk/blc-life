@@ -1,4 +1,4 @@
-# Architecture — BLC LIFE Phase 1
+# Architecture — BLC LIFE (Phases 1–2)
 
 ## Summary
 A static, single-page **React 19 + TypeScript** app built with **Vite 7**, deployed to **GitHub Pages** by GitHub Actions. There is **no backend**. All data is stored on the device (local-first) and can be exported/imported as one JSON file. It is an installable **PWA** (web manifest + service worker).
@@ -22,7 +22,18 @@ src/
   lib/ui.tsx               form generator, modal, confirm dialog, badges, attachments, search helpers
   lib/editor.tsx           generic create/edit dialog with delete-with-confirmation
   pages/                   Home, Talk, Capture, Missions, Timeline, Ledger, Knowledge, Tom, Settings
+  lib/config.ts            Phase 2 public config: Google client ID (empty until created), scopes, Command Center folder IDs, Gemini default model
+  lib/google.ts            Google Identity Services token client; token in memory only
+  lib/drive.ts             Drive REST v3: list app-tagged files, create/update app-owned files only, read
+  lib/exports.ts           builds .md/.json exports per Command Center section; sync runner
+  lib/calendar.ts          Calendar REST v3 read-only upcoming events
+  lib/gemini.ts            Gemini API generateContent with the user's own key
+  lib/handoff.ts           handoff text + HARK-/CHATGPT-/GEMINI-HANDOFF file names
+  lib/integrations.ts      device-only settings + Gemini key (excluded from export/sync)
+  pages/Connections.tsx    MORE → Connections & sync
 tests/e2e.mjs              Playwright end-to-end test of the built app (spec §8)
+tests/e2e-phase2.mjs       Phase 2 browser test (real OAuth popup start; Google/Gemini mocked)
+tests/drive-integration.mjs  app's Drive/Calendar modules against the real Google APIs (temporary folder)
 .github/workflows/deploy.yml  build + deploy to Pages
 ```
 
@@ -41,6 +52,13 @@ tests/e2e.mjs              Playwright end-to-end test of the built app (spec §8
 - "Needs attention" items come from **rule-based checks** on stored records, not from AI.
 - TALK states that participants are **not connected**; handoffs are manual copy/paste.
 - Tom entries keep **version history** (each save stores the previous version). B.A.M.B.I. = **Baseline**, Awareness, Mapping, Behavior, Integration (BAMBI's decision, Dec 29 2026).
+
+## Phase 2 integration design
+- Still **no backend**. Google calls go straight from the phone's browser to Google with a short-lived OAuth access token (GIS token model — the right fit for a static site with no server; there is no client secret and no refresh token).
+- Drive writes are **create-or-update-own-file** only: a file is updated only if it carries `appProperties.blcLifeApp=1` and is not a Google Docs/Sheets/Slides file; otherwise a new file is created. Nothing is deleted.
+- Calendar events are fetched on HOME when signed in and kept in component state only.
+- Gemini: one `generateContent` call per tap, key in the `x-goog-api-key` header; reply stored as a TALK message flagged `viaApi` and labeled AI interpretation.
+- Integration settings and the Gemini key live in separate localStorage keys so `Export all data`, Drive sync and imports never include them.
 
 ## Deploy
 `push main` → Actions: `npm ci` → `npm run build` (tsc + vite, `BASE_PATH=/blc-life/`) → `upload-pages-artifact` → `deploy-pages`. Cost: $0 (public repo, GitHub Pages + Actions free tier).

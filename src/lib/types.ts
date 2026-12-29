@@ -131,6 +131,7 @@ export interface TalkMessage extends Base {
   text: string;
   missionId: string;
   pastedByBambi: boolean; // true when a participant reply was pasted in manually
+  viaApi?: boolean; // true when the reply came from the Gemini API inside BLC LIFE (AI interpretation)
 }
 
 export const HANDOFF_STATUSES = ['Draft', 'Copied', 'Delivered manually', 'In progress', 'Result returned', 'Closed'] as const;

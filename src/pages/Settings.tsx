@@ -87,10 +87,11 @@ export default function Settings() {
       <div className="card">
         <h2>About & privacy</h2>
         <ul className="plain small">
-          <li>BLC LIFE Phase 1 MVP · local-first. Data is stored only in this browser on this device (localStorage + IndexedDB).</li>
-          <li>No accounts, no servers, no tracking, no API keys. Nothing is sent anywhere.</li>
+          <li>BLC LIFE Phase 2 · local-first. Data is stored in this browser on this device (localStorage + IndexedDB).</li>
+          <li>No servers, no tracking, no API keys in the code. Nothing is sent anywhere unless you sign in with Google and tap Sync / Save to Command Center, or add your own Gemini key and tap Ask Gemini (MORE → Connections).</li>
           <li>No access to SMS, contacts, location, microphone or camera unless you choose a file or take a photo/recording through the file picker.</li>
-          <li>Gemini, ChatGPT, Hark, Google Drive, Calendar, Gmail and GitHub integrations are <b>not implemented</b> yet. Talk uses manual handoffs.</li>
+          <li>ChatGPT and Hark have no in-app connection (manual or Drive handoffs). Gmail and GitHub are not used by the app. See MORE → Connections.</li>
+          <li>“Export all data” never includes your Gemini key or Google sign-in. “Delete all data” also removes them.</li>
           <li>Clearing this browser’s site data deletes your records. Export backups regularly.</li>
         </ul>
       </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tomMarkdown } from '../lib/exports';
 import { useStore } from '../lib/store';
 import { APPROVAL, SAFETY_REVIEW, TOM_ENTRY_TYPES, TOM_EVIDENCE_LEVELS, TOM_SOURCES, TOM_STAGES, type TomEntry, type TomFields } from '../lib/types';
 import { Badge, DemoBadge, Empty, SearchBox, download, fmtDateTime, matches, todayLocal, type FieldSpec } from '../lib/ui';
@@ -21,21 +22,6 @@ function snapshot(e: TomFields): TomFields {
   return s as unknown as TomFields;
 }
 
-function toMarkdown(items: TomEntry[]): string {
-  return items
-    .map((e) =>
-      [
-        `## Knowledge ID: ${e.id}${e.demo ? ' (DEMO)' : ''} — version ${e.version}`,
-        `Date captured: ${e.dateCaptured}`, `Source: ${e.source}`, `Entry type: ${e.entryType}`, `Related life timeline entry: ${e.relatedTimelineId || '—'}`,
-        `Experience or subject: ${e.subject}`, `Original information: ${e.originalInformation}`, `Context: ${e.context}`, `What actually happened: ${e.whatHappened}`,
-        `Practical obstacle: ${e.practicalObstacle}`, `Human response, if reported: ${e.humanResponse}`, `Intervention or strategy attempted: ${e.intervention}`,
-        `Outcome: ${e.outcome}`, `What worked: ${e.whatWorked}`, `What did not work: ${e.whatDidNotWork}`, `Evidence level: ${e.evidenceLevel}`,
-        `Potential application to Tom: ${e.potentialApplication}`, `Relevant TOM ENGINE v2 stage: ${e.stages.join(', ') || '—'}`,
-        `Safety review: ${e.safetyReview}${e.safetyNotes ? ' — ' + e.safetyNotes : ''}`, `Approved for knowledge bank: ${e.approvedForKnowledgeBank}`,
-      ].join('\n')
-    )
-    .join('\n\n---\n\n');
-}
 
 export default function Tom() {
   const { data, add, update, remove } = useStore();
@@ -96,7 +82,7 @@ export default function Tom() {
       </div>
       <div className="toolbar">
         <SearchBox value={q} onChange={setQ} placeholder="Search Tom knowledge" />
-        <button className="btn sm" onClick={() => download(`tom-blc-knowledge-${todayLocal()}.md`, toMarkdown(list), 'text/markdown')}>Export (.md)</button>
+        <button className="btn sm" onClick={() => download(`tom-blc-knowledge-${todayLocal()}.md`, tomMarkdown(list), 'text/markdown')}>Export (.md)</button>
         <button className="btn sm" onClick={() => download(`tom-blc-knowledge-${todayLocal()}.json`, JSON.stringify(list, null, 2))}>Export (.json)</button>
       </div>
       {list.length === 0 ? <Empty>No Tom knowledge entries yet. Use “+ Knowledge intake” (TOM-BLC template).</Empty> : (
@@ -140,7 +126,7 @@ export default function Tom() {
                   {[...editing.versions].reverse().map((ver) => (
                     <li key={ver.version}>
                       <b>v{ver.version}</b> <small>{fmtDateTime(ver.savedAt)}</small> — {ver.snapshot.subject}
-                      <pre className="pre">{toMarkdown([{ ...editing, ...ver.snapshot, version: ver.version }])}</pre>
+                      <pre className="pre">{tomMarkdown([{ ...editing, ...ver.snapshot, version: ver.version }])}</pre>
                     </li>
                   ))}
                 </ul>

@@ -1,37 +1,16 @@
 import { useState } from 'react';
 import { useStore } from '../lib/store';
-import { AI_PARTICIPANTS, HANDOFF_STATUSES, PARTICIPANT_ROLES, type Data, type Handoff } from '../lib/types';
+import { AI_PARTICIPANTS, HANDOFF_STATUSES, PARTICIPANT_ROLES, type Handoff } from '../lib/types';
 import { Badge, ConfirmDialog, DemoBadge, Empty, copyText, download, fmtDateTime, todayLocal, type FieldSpec } from '../lib/ui';
 import { RecordEditor } from '../lib/editor';
 import { missionName, missionSelect } from '../lib/helpers';
+import { handoffBlock, handoffFileName, handoffMarkdown } from '../lib/handoff';
+import { getGeminiKey, getIntegrations } from '../lib/integrations';
+import { geminiGenerate } from '../lib/gemini';
+import { useGoogle, validToken } from '../lib/google';
+import { COMMAND_CENTER } from '../lib/config';
+import { upsertAppFile } from '../lib/drive';
 
-export function handoffBlock(d: Data, h: Handoff): string {
-  const m = d.missions.find((x) => x.id === h.missionId);
-  return [
-    `=== BLC HANDOFF ${h.id} ===`,
-    `To: ${h.participant}`,
-    `From: BAMBI via BLC LIFE (manual handoff)`,
-    `Task ID: ${h.id}`,
-    `Task: ${h.title}`,
-    `Mission: ${m ? `${m.id} — ${m.name} (status: ${m.status})` : '—'}`,
-    ``,
-    `Background:\n${h.background || '—'}`,
-    ``,
-    `Desired result:\n${h.desiredResult || '—'}`,
-    ``,
-    `Constraints:\n${h.constraints || '—'}`,
-    ``,
-    `Required authorization:\n${h.authorization || '—'}`,
-    ``,
-    `Completion criteria:\n${h.completionCriteria || '—'}`,
-    ``,
-    `Reporting destination:\n${h.reportingDestination || '—'}`,
-    ...(m ? [``, `Shared mission context:\n${m.description || '—'}\nNext action: ${m.nextAction || '—'}`] : []),
-    ``,
-    `Note: BLC LIFE is not directly connected to ${h.participant}. BAMBI delivers this text manually and pastes the result back into BLC LIFE. Do not take consequential actions (money, applications, commitments, sensitive disclosures) without BAMBI's explicit approval.`,
-    `=== END HANDOFF ${h.id} ===`,
-  ].join('\n');
-}
 
 export default function Talk() {
   const { data, add, update, remove } = useStore();
@@ -43,6 +22,11 @@ export default function Talk() {
   const [editing, setEditing] = useState<Handoff | 'new' | null>(null);
   const [copied, setCopied] = useState('');
   const [delMsg, setDelMsg] = useState('');
+  const [geminiBusy, setGeminiBusy] = useState(false);
+  const [geminiErr, setGeminiErr] = useState('');
+  const [driveMsg, setDriveMsg] = useState<Record<string, string>>({});
+  useGoogle();
+  const geminiKey = getGeminiKey();
   const ms = missionSelect(data);
   const ctx = data.missions.find((m) => m.id === mission);
 
@@ -54,6 +38,37 @@ export default function Talk() {
       add('messages', { from: 'BAMBI', to: selected, text: text.trim(), missionId: mission, pastedByBambi: false } as never);
     }
     setText('');
+  };
+
+  const askGemini = async () => {
+    const t = text.trim();
+    if (!t || !geminiKey) return;
+    setGeminiBusy(true);
+    setGeminiErr('');
+    const context = ctx ? `\n\nShared mission context: ${ctx.id} — ${ctx.name} (status ${ctx.status}, priority ${ctx.priority}). ${ctx.description || ''} Next action: ${ctx.nextAction || '—'}` : '';
+    try {
+      const reply = await geminiGenerate(geminiKey, getIntegrations().geminiModel, `Message from BAMBI:\n${t}${context}`);
+      add('messages', { from: 'BAMBI', to: ['Gemini'], text: t, missionId: mission, pastedByBambi: false } as never);
+      add('messages', { from: 'Gemini', to: ['BAMBI'], text: reply, missionId: mission, pastedByBambi: false, viaApi: true } as never, 'Gemini API reply');
+      setText('');
+    } catch (e) {
+      setGeminiErr((e as Error).message);
+    } finally {
+      setGeminiBusy(false);
+    }
+  };
+
+  const saveHandoffToDrive = async (h: Handoff) => {
+    const token = validToken();
+    if (!token) { setDriveMsg((m) => ({ ...m, [h.id]: 'Sign in with Google first: MORE → Connections.' })); return; }
+    setDriveMsg((m) => ({ ...m, [h.id]: 'Saving…' }));
+    try {
+      const r = await upsertAppFile({ token }, COMMAND_CENTER.s02.id, handoffFileName(h), handoffMarkdown(data, h), 'text/markdown', 'handoff');
+      setDriveMsg((m) => ({ ...m, [h.id]: `${r.action === 'created' ? 'Saved' : 'Updated'} in Drive “02 — ACTIVE MISSIONS AND TASKS” as ${r.file.name}` }));
+      if (h.status === 'Draft' || h.status === 'Copied') update('handoffs', h.id, { status: 'Delivered manually' }, 'Handoff');
+    } catch (e) {
+      setDriveMsg((m) => ({ ...m, [h.id]: 'Drive save failed: ' + (e as Error).message }));
+    }
   };
 
   const msgs = data.messages.filter((m) => !showFor || m.from === showFor || m.to.includes(showFor)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -73,7 +88,7 @@ export default function Talk() {
   ];
 
   const exportConvo = () => {
-    const lines = msgs.map((m) => `[${fmtDateTime(m.createdAt)}] ${m.from}${m.pastedByBambi ? ' (pasted by BAMBI)' : ''} → ${m.to.join(', ')}${m.missionId ? ` [${m.missionId}]` : ''}${m.demo ? ' (DEMO)' : ''}\n${m.text}`);
+    const lines = msgs.map((m) => `[${fmtDateTime(m.createdAt)}] ${m.from}${m.pastedByBambi ? ' (pasted by BAMBI)' : ''}${m.viaApi ? ' (Gemini API reply)' : ''} → ${m.to.join(', ')}${m.missionId ? ` [${m.missionId}]` : ''}${m.demo ? ' (DEMO)' : ''}\n${m.text}`);
     download(`blc-talk-${todayLocal()}.txt`, lines.join('\n\n'), 'text/plain');
   };
 
@@ -81,7 +96,8 @@ export default function Talk() {
     <section>
       <header className="page-head"><h1>Talk — Collective</h1></header>
       <div className="notice" role="note" data-testid="not-connected">
-        <b>Not connected yet.</b> BLC LIFE does not talk to Gemini, ChatGPT or Hark directly. Messages here are your local log. To involve a participant, create a handoff, copy it, paste it to them yourself, then paste their reply back here.
+        <b>Not connected directly.</b> BLC LIFE cannot message ChatGPT or Hark, and the AI participants do not talk to each other. Messages here are your local log. To involve a participant, create a handoff, copy it (or save it to the Command Center Drive folder), deliver it yourself, then paste their reply back here.
+        {' '}{geminiKey ? <b data-testid="gemini-ready">Gemini can also answer here using your own Gemini API key.</b> : <span>Optional: add your own free Gemini API key in MORE → Connections to ask Gemini from this screen.</span>}
       </div>
 
       <div className="participants">
@@ -115,7 +131,12 @@ export default function Talk() {
           </select>
           <button className="btn primary" onClick={send} disabled={!text.trim() || (!replyFrom && !selected.length)}>Save to log</button>
           <button className="btn" onClick={() => setEditing('new')}>Create handoff</button>
+          {geminiKey && !replyFrom && selected.includes('Gemini') && (
+            <button className="btn" data-testid="ask-gemini" onClick={askGemini} disabled={!text.trim() || geminiBusy}>{geminiBusy ? 'Asking Gemini…' : 'Ask Gemini (API)'}</button>
+          )}
         </div>
+        {geminiKey && !replyFrom && selected.includes('Gemini') && <p className="tiny">“Ask Gemini” sends this message and the selected mission’s context to Google’s Gemini API with your key. On the free tier Google may use it to improve its products and people may review it — leave out sensitive details.</p>}
+        {geminiErr && <p className="error" role="alert">{geminiErr}</p>}
       </div>
 
       <h2>Handoffs</h2>
@@ -133,12 +154,15 @@ export default function Talk() {
                 {h.missionId && <span className="meta">{missionName(data, h.missionId)}</span>}
               </div>
               {h.returnedResult && <p className="meta">Result: {h.returnedResult}</p>}
+              {h.participant === 'ChatGPT' && <p className="tiny">ChatGPT is not connected (OpenAI’s API is paid). Copy this handoff and paste it into ChatGPT yourself.</p>}
+              {h.participant === 'Hark' && <p className="tiny">Hark has no public API. Save to Command Center, then ask Hark in chat to read the HARK-HANDOFF file.</p>}
               <div className="row wrap">
                 <button className="btn sm" onClick={async () => {
                   const ok = await copyText(handoffBlock(data, h));
                   setCopied(ok ? h.id : 'fail');
                   if (ok && h.status === 'Draft') update('handoffs', h.id, { status: 'Copied' }, 'Handoff');
-                }}>{copied === h.id ? 'Copied ✓' : 'Copy handoff'}</button>
+                }} title={`Copy handoff for ${h.participant}`}>{copied === h.id ? 'Copied ✓' : `Copy handoff`}</button>
+                <button className="btn sm" data-testid="save-handoff-drive" onClick={() => saveHandoffToDrive(h)}>Save to Command Center</button>
                 <select value={h.status} onChange={(e) => update('handoffs', h.id, { status: e.target.value }, 'Handoff')} aria-label={`Status for ${h.id}`}>
                   {HANDOFF_STATUSES.map((s) => <option key={s}>{s}</option>)}
                 </select>
@@ -149,6 +173,7 @@ export default function Talk() {
                   }}>{copied === 'ledger-' + h.id ? 'Added to ledger ✓' : 'Record in ledger'}</button>
                 )}
               </div>
+              {driveMsg[h.id] && <p className="meta" role="status" data-testid="handoff-drive-msg">{driveMsg[h.id]}</p>}
               <details><summary>Show handoff text</summary><pre className="pre" data-testid="handoff-block">{handoffBlock(data, h)}</pre></details>
             </li>
           ))}
@@ -173,6 +198,7 @@ export default function Talk() {
               <div className="row wrap">
                 <b>{m.from}</b>
                 {m.pastedByBambi && <small>(pasted by BAMBI)</small>}
+                {m.viaApi && <small className="badge" data-testid="ai-badge">Gemini API · AI interpretation</small>}
                 <small>→ {m.to.join(', ')}</small>
                 {m.missionId && <small className="mono">{m.missionId}</small>}
                 <DemoBadge show={m.demo} />

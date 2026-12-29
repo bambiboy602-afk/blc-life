@@ -6,3 +6,5 @@ dist
 test-results
 tests/node_modules
 tsconfig.tsbuildinfo
+tests/.build/
+tests/evidence-phase2/
