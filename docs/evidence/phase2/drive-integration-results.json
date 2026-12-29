@@ -1,0 +1,65 @@
+{
+  "at": "2026-12-29T23:19:54.031Z",
+  "results": [
+    {
+      "name": "Real Command Center folders exist and match config (read-only check)",
+      "pass": true,
+      "detail": "7 folders: ids resolve, names match"
+    },
+    {
+      "name": "Create temporary test folder tree (00–05)",
+      "pass": true,
+      "detail": "root 1eACHBEqFc1TVfwzS_LHqsZ0b_fxvYUEK"
+    },
+    {
+      "name": "Place a NON-app file with the same name as an export (simulates a user file)",
+      "pass": true,
+      "detail": "decoy 17GTUTUrULN7NIcs6DMab70zZ_G6oy2NY"
+    },
+    {
+      "name": "Sync #1 (all parts, DEMO data) creates new app-owned files in each section",
+      "pass": true,
+      "detail": "20 files created: 00=2 01=4 02=8 03=2 04=2 05=2"
+    },
+    {
+      "name": "Files are tagged app-owned and listed by the app query",
+      "pass": true,
+      "detail": "20 app-owned files listed; the decoy is not among them"
+    },
+    {
+      "name": "Hark handoff file name pattern in 02",
+      "pass": true,
+      "detail": "HARK-HANDOFF-DEMO-H-0001 (DEMO) — DEMO — Compare transit pass prices.md"
+    },
+    {
+      "name": "Sync #2 updates the same files (no duplicates)",
+      "pass": true,
+      "detail": "20 updated in place, same file IDs"
+    },
+    {
+      "name": "Decoy (non-app) file was not modified",
+      "pass": true,
+      "detail": "decoy content unchanged; app wrote its own separate Missions.md"
+    },
+    {
+      "name": "Native Google Doc with an export name is never overwritten",
+      "pass": true,
+      "detail": "even a tagged Google Doc is skipped; a new file is created instead"
+    },
+    {
+      "name": "All-data JSON round-trips (what \"Import from Command Center\" reads)",
+      "pass": true,
+      "detail": "schema ok, 3 missions, 2 captures, no attachment blobs"
+    },
+    {
+      "name": "Calendar read-only: upcomingEvents() parses real primary calendar",
+      "pass": true,
+      "detail": "15 events in next 14 days (titles not logged)"
+    },
+    {
+      "name": "Cleanup: trash temporary test folder",
+      "pass": true,
+      "detail": "trashed 1eACHBEqFc1TVfwzS_LHqsZ0b_fxvYUEK"
+    }
+  ]
+}

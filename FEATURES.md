@@ -73,7 +73,19 @@ Legend: ✅ built **and tested** in the running app (see TEST_EVIDENCE.md) · �
 - ✅ No secrets or personal data in the repo (§8.14); no network calls with user data
 
 ## Not built in Phase 1
-- ⬜ Any Gemini / ChatGPT / Hark / Drive / Calendar / Gmail / GitHub integration (Phase 2)
+- ⬜ Gmail / GitHub in-app integration (not planned: restricted Gmail scopes need Google verification)
+
+## Phase 2 — Collective integration (see INTEGRATION_STATUS.md, TEST_EVIDENCE.md)
+- ✅ MORE → Connections & sync page (honest status for every participant/service)
+- 🟡 Google sign-in (GIS token client, drive.file + drive.readonly + calendar.readonly) — built; real OAuth popup start tested live; **waiting on OAuth client ID** for real consent
+- 🟡 Sync to Command Center (new app-owned .md/.json per section 00–05, consent gate, never edits Docs) — Drive code tested on real Drive API (temp folder) + UI tested with Google mocked; not yet run with BAMBI's in-app sign-in
+- 🟡 Import from Command Center (replace, keeps phone attachments) — tested on real Drive (read) + mocked UI
+- 🟡 Google Calendar upcoming events on HOME (read-only, not stored) — code tested on real Calendar API + mocked UI
+- 🟡 Optional Gemini in TALK with BAMBI's own key (device-only, never exported) — tested with Gemini mocked; no real call (no key)
+- ✅ ChatGPT manual handoff (Copy handoff) + Save to Command Center
+- ✅ Hark Drive handoff: HARK-HANDOFF-H-xxxx — title.md in folder 02 (code tested on real Drive; UI mocked)
+
+Legend: ✅ done and tested · 🟡 built and partly tested (see notes) · ⬜ not done
 - ⬜ Voice transcription, notifications, Android packaging (Phase 3)
 - ⬜ AI categorization, suggestions, progress analysis (Phase 4)
 - ⬜ Multi-device sync, encryption at rest

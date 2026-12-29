@@ -1,0 +1,85 @@
+{
+  "base": "https://bambiboy602-afk.github.io/blc-life/",
+  "at": "2026-12-29T23:27:40.296Z",
+  "results": [
+    {
+      "n": "A1",
+      "name": "App loads; MORE lists \"Connections & sync\"; page renders without a client ID",
+      "pass": true,
+      "detail": "Google card says sign-in not set up; Sign in + Sync disabled (honest state)"
+    },
+    {
+      "n": "A2",
+      "name": "HOME shows \"Google Calendar — Not connected\" (no fake events)",
+      "pass": true,
+      "detail": "Google Calendar (read-only)Not connected. Connect Google to see your calendar he"
+    },
+    {
+      "n": "A3",
+      "name": "Sign-in button renders and starts the real Google OAuth flow (popup to accounts.google.com)",
+      "pass": true,
+      "detail": "first OAuth request accounts.google.com/o/oauth2/v2/auth (response_type=token permission), client_id + 3 scopes present, no Gmail; Google's page with the FAKE test client said: \"Sign in with GoogleAccess blocked: Authorization ErrorThe OAuth client was not found.If yo\""
+    },
+    {
+      "n": "B1",
+      "name": "[MOCK Google] Sign-in completes → signed-in state with scopes and account email",
+      "pass": true,
+      "detail": "email + granted scopes shown; token NOT in localStorage"
+    },
+    {
+      "n": "B2",
+      "name": "[MOCK Calendar] HOME shows upcoming Google Calendar events (read-only)",
+      "pass": true,
+      "detail": "GET primary/events with Bearer token; event listed on HOME"
+    },
+    {
+      "n": "B3",
+      "name": "[MOCK Drive] Sync needs consent, then writes new app-owned files into the 6 Command Center section folders",
+      "pass": true,
+      "detail": "20 files created (POST multipart, tagged blcLifeApp=1) across all 6 section folders; no deletes"
+    },
+    {
+      "n": "B4",
+      "name": "[MOCK Drive] Second sync updates the same files (PATCH), no duplicates",
+      "pass": true,
+      "detail": "20 PATCH updates, file count unchanged (20)"
+    },
+    {
+      "n": "B5",
+      "name": "[MOCK Drive] TALK \"Save to Command Center\" writes HARK-HANDOFF-*.md into folder 02",
+      "pass": true,
+      "detail": "HARK-HANDOFF-DEMO-H-0001 — DEMO — Compare transit pass prices.md"
+    },
+    {
+      "n": "B6",
+      "name": "[MOCK Drive] \"Import from Command Center\" reads the app's All-data file and replaces local data after confirmation",
+      "pass": true,
+      "detail": "confirm dialog → data replaced; mission added in Drive copy now shows in Mission Center"
+    },
+    {
+      "n": "B7",
+      "name": "[MOCK Gemini] Key saved on device; TALK \"Ask Gemini (API)\" sends key in header and logs reply labeled AI interpretation",
+      "pass": true,
+      "detail": "key in x-goog-api-key header only; reply logged as \"Gemini API · AI interpretation\""
+    },
+    {
+      "n": "B8",
+      "name": "Export all data and Drive sync never contain the Gemini key or Google token",
+      "pass": true,
+      "detail": "export 14 KB and 20 Drive files checked: no key, no token"
+    },
+    {
+      "n": "B9",
+      "name": "Delete Gemini key; Ask Gemini disappears (manual handoff again)",
+      "pass": true,
+      "detail": "key removed from localStorage; TALK back to manual handoff"
+    },
+    {
+      "n": "C1",
+      "name": "No console errors during Phase 2 run (excluding Google's own popup page)",
+      "pass": true,
+      "detail": "0 total, 0 from the app"
+    }
+  ],
+  "consoleErrors": []
+}

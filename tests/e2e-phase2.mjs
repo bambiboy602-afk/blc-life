@@ -61,20 +61,24 @@ const openConnections = async (page) => { await nav(page, 'MORE'); await page.lo
     await page.getByTestId('save-client-id').click();
     const btn = page.getByTestId('google-signin');
     assert(await btn.isEnabled(), 'sign-in not enabled after client id');
+    const oauthReqs = [];
+    context.on('request', (r) => { if (/accounts\.google\.com\/(o\/oauth2|signin\/oauth)/.test(r.url())) oauthReqs.push(r.url()); });
     const [popup] = await Promise.all([context.waitForEvent('page', { timeout: 20000 }), btn.click()]);
     await popup.waitForLoadState('domcontentloaded').catch(() => {});
-    const u = new URL(popup.url());
+    await popup.waitForTimeout(2500);
+    const first = oauthReqs[0] || popup.url();
+    const u = new URL(first);
     assert(u.hostname === 'accounts.google.com', 'popup host ' + u.hostname);
-    const all = u.href + ' ' + decodeURIComponent(u.href);
+    const all = oauthReqs.join(' ') + ' ' + decodeURIComponent(oauthReqs.join(' '));
+    fs.writeFileSync(path.join(OUT, 'p2-A3-oauth-request.txt'), first.replace(/([?&])(state|nonce)=[^&]*/g, '$1$2=…') + '\nfinal popup URL: ' + popup.url().slice(0, 200) + '\n');
     assert(all.includes(FAKE_CID), 'client_id not in popup URL');
     for (const s of ['drive.file', 'drive.readonly', 'calendar.readonly']) assert(all.includes(s), 'scope missing ' + s);
     assert(!all.includes('gmail'), 'gmail scope requested');
-    await popup.waitForTimeout(2500);
     await popup.screenshot({ path: path.join(OUT, 'p2-A3-google-popup-fake-client.png') }).catch(() => {});
     const body = (await popup.locator('body').textContent().catch(() => '')) || '';
     await popup.close().catch(() => {});
     await shot(page, 'p2-A3-after-popup');
-    return `popup ${u.hostname}${u.pathname}, client_id + 3 scopes present, no Gmail; Google's page with the FAKE test client said: "${body.replace(/\s+/g, ' ').trim().slice(0, 90)}"`;
+    return `first OAuth request ${u.hostname}${u.pathname} (response_type=${u.searchParams.get('response_type')}), client_id + 3 scopes present, no Gmail; Google's page with the FAKE test client said: "${body.replace(/\s+/g, ' ').trim().slice(0, 90)}"`;
   });
   await context.close();
 }
